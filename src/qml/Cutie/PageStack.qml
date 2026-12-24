@@ -32,7 +32,10 @@ SwipeView {
     readonly property Item currentPage: currentItem
     readonly property int depth: count
     
-    function clear() { contentChildren.clear() }
+    function clear() {
+        removeTimer.stop();
+        while (count > 0) takeItem(count - 1).destroy();
+    }
     function push(page, properties) {
         if (removeTimer.running) {
             removeTimer.stop();
@@ -63,7 +66,7 @@ SwipeView {
     }
 
     function replaceTop(page, properties) {
-        takeItem(count - 1).destroy();
+        if (count > 0) takeItem(count - 1).destroy();
         push(page, properties);
     }
 
@@ -74,6 +77,7 @@ SwipeView {
     }
 
     function pop(page) {
+        if (count === 0) return;
         if (page) {
             let i = 0;
 	        for (; itemAt(i) !== page; i++);
